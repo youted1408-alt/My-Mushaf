@@ -1,0 +1,327 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Official King Fahd Glorious Qur'an Printing Complex (KFGQPC) Fonts */
+@font-face {
+  font-family: "KFGQPC-Hafs";
+  src: url("/fonts/hafs.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "KFGQPC-Warsh";
+  src: url("/fonts/warsh.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "KFGQPC-Qaloon";
+  src: url("/fonts/qaloon.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme {
+  --font-sans: "Manrope", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-arabic: "Amiri", "Traditional Arabic", "Scheherazade New", Georgia, serif;
+  --color-madinah-blue: #005a8d;
+  --color-madinah-blue-dark: #00466e;
+  --color-madinah-gold: #c9971c;
+  --color-madinah-gold-light: #e7c25a;
+}
+
+@layer base {
+  :root {
+    --desk-bg: #f3efe6;
+    --surface-bg: #faf7f2;
+    --surface-elevated: #ffffff;
+    --surface-border: #dfd8c8;
+    --ink-primary: #1c2228;
+    --ink-secondary: #535b63;
+    --ink-muted: #6f767e;
+    --accent: #005a8d;
+    --accent-hover: #004870;
+    --accent-soft: #e6f0f6;
+    --gold: #b88412;
+    --page-paper: #fdfbf6;
+    --page-frame: #c8b68e;
+    --page-frame-inner: #dfd3b5;
+    --page-banner-bg: #f5efe1;
+    --ayah-hover: rgba(0, 90, 141, 0.08);
+    --ayah-selected: rgba(0, 90, 141, 0.14);
+    --hl-gold: rgba(235, 188, 66, 0.34);
+    --hl-emerald: rgba(58, 168, 122, 0.28);
+    --hl-sky: rgba(56, 148, 214, 0.26);
+    --hl-rose: rgba(214, 106, 126, 0.26);
+    color-scheme: light;
+  }
+
+  .theme-sepia {
+    --desk-bg: #e7dcc5;
+    --surface-bg: #efe6d2;
+    --surface-elevated: #f5eedf;
+    --surface-border: #d0c0a2;
+    --ink-primary: #2d2418;
+    --ink-secondary: #5b4d38;
+    --ink-muted: #75654d;
+    --accent: #00517e;
+    --accent-hover: #003e61;
+    --accent-soft: #ddd4c0;
+    --gold: #9a6c0f;
+    --page-paper: #f6eedb;
+    --page-frame: #b59e72;
+    --page-frame-inner: #cfbd97;
+    --page-banner-bg: #ede1c6;
+    --ayah-hover: rgba(117, 90, 42, 0.1);
+    --ayah-selected: rgba(0, 81, 126, 0.15);
+    --hl-gold: rgba(219, 164, 34, 0.34);
+    --hl-emerald: rgba(45, 145, 102, 0.28);
+    --hl-sky: rgba(46, 130, 190, 0.25);
+    --hl-rose: rgba(196, 90, 108, 0.25);
+    color-scheme: light;
+  }
+
+  .dark {
+    --desk-bg: #111418;
+    --surface-bg: #181c22;
+    --surface-elevated: #1f242c;
+    --surface-border: #2c333e;
+    --ink-primary: #f0ece4;
+    --ink-secondary: #b5bcc5;
+    --ink-muted: #8a939f;
+    --accent: #4ca3d6;
+    --accent-hover: #6ab5e0;
+    --accent-soft: #1a2d3a;
+    --gold: #e0b23f;
+    --page-paper: #171b22;
+    --page-frame: #464e5c;
+    --page-frame-inner: #2e3541;
+    --page-banner-bg: #1f252f;
+    --ayah-hover: rgba(76, 163, 214, 0.14);
+    --ayah-selected: rgba(76, 163, 214, 0.24);
+    --hl-gold: rgba(224, 178, 63, 0.28);
+    --hl-emerald: rgba(68, 190, 138, 0.26);
+    --hl-sky: rgba(76, 163, 214, 0.26);
+    --hl-rose: rgba(224, 118, 138, 0.26);
+    color-scheme: dark;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    height: 100dvh;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--desk-bg);
+    color: var(--ink-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    touch-action: manipulation;
+  }
+}
+
+.font-arabic {
+  font-family: var(--font-arabic);
+}
+
+.font-mushaf-hafs {
+  font-family: "KFGQPC-Hafs", "Amiri", "Traditional Arabic", serif;
+}
+
+.font-mushaf-azraq {
+  font-family: "KFGQPC-Warsh", "Amiri", "Traditional Arabic", serif;
+}
+
+.font-mushaf-qaloun {
+  font-family: "KFGQPC-Qaloon", "Amiri", "Traditional Arabic", serif;
+}
+
+.font-mushaf-asbahani {
+  font-family: "Amiri", "KFGQPC-Warsh", "Traditional Arabic", serif;
+}
+
+/* Ayah inline highlight styling */
+.ayah-span {
+  border-radius: 5px;
+  padding: 0.04em 0.14em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  cursor: pointer;
+  transition: background-color 140ms ease, box-shadow 140ms ease;
+}
+
+.ayah-span:hover {
+  background-color: var(--ayah-hover);
+}
+
+.ayah-span-selected {
+  background-color: var(--ayah-selected);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.ayah-hl-gold {
+  background-color: var(--hl-gold);
+}
+
+.ayah-hl-emerald {
+  background-color: var(--hl-emerald);
+}
+
+.ayah-hl-sky {
+  background-color: var(--hl-sky);
+}
+
+.ayah-hl-rose {
+  background-color: var(--hl-rose);
+}
+
+/* Custom paper filters for authentic scanned plate images */
+.mushaf-filter-paper {
+  filter: none;
+}
+
+.mushaf-filter-sepia {
+  filter: sepia(0.26) brightness(0.95) contrast(1.03);
+}
+
+.mushaf-filter-night {
+  filter: invert(0.91) hue-rotate(180deg) saturate(0.75) brightness(0.94) contrast(0.95);
+}
+
+/* Subtle loading shimmer for pages */
+@keyframes pageShimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.page-skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.03) 25%,
+    rgba(0, 0, 0, 0.07) 50%,
+    rgba(0, 0, 0, 0.03) 75%
+  );
+  background-size: 200% 100%;
+  animation: pageShimmer 1.4s ease-in-out infinite;
+}
+
+.dark .page-skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.03) 25%,
+    rgba(255, 255, 255, 0.07) 50%,
+    rgba(255, 255, 255, 0.03) 75%
+  );
+  background-size: 200% 100%;
+}
+
+/* Custom refined range slider */
+input[type="range"].mushaf-range {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="range"].mushaf-range:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 9999px;
+}
+
+input[type="range"].mushaf-range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: var(--surface-border);
+}
+
+input[type="range"].mushaf-range::-moz-range-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: var(--surface-border);
+}
+
+input[type="range"].mushaf-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -6px;
+  border-radius: 9999px;
+  background: var(--accent);
+  border: 2px solid var(--surface-elevated);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+input[type="range"].mushaf-range::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: var(--accent);
+  border: 2px solid var(--surface-elevated);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+input[type="range"].mushaf-range:hover::-webkit-slider-thumb,
+input[type="range"].mushaf-range:active::-webkit-slider-thumb {
+  transform: scale(1.15);
+}
+
+input[type="range"].mushaf-range:hover::-moz-range-thumb,
+input[type="range"].mushaf-range:active::-moz-range-thumb {
+  transform: scale(1.15);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-skeleton {
+    animation: none;
+  }
+  input[type="range"].mushaf-range::-webkit-slider-thumb,
+  input[type="range"].mushaf-range::-moz-range-thumb {
+    transition: none;
+  }
+}
+
+/* Custom thin scrollbars */
+.drawer-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.drawer-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.drawer-scroll::-webkit-scrollbar-thumb {
+  background: var(--surface-border);
+  border-radius: 9999px;
+}
+
+.drawer-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--ink-muted);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

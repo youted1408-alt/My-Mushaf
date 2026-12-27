@@ -1,0 +1,6 @@
+{
+  "name": "Mushaf al-Madinah",
+  "description": "Responsive Mushaf al-Madinah reader supporting Hafs, Warsh (al-Azraq & al-Asbahani), and Qaloon with smooth RTL sliding pages and adjustable window sizing.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
