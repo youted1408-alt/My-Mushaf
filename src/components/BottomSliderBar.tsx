@@ -16,10 +16,8 @@ interface BottomSliderBarProps {
   riwayah: RiwayahId;
   onJumpToPage: (page: number) => void;
   onStepPage: (delta: number) => void;
-  windowWidth: number;
-  minWidth: number;
-  maxWidth: number;
-  onWindowWidthChange: (width: number) => void;
+  zoom: number;
+  onZoomChange: (zoom: number) => void;
 }
 
 export function BottomSliderBar({
@@ -27,10 +25,8 @@ export function BottomSliderBar({
   riwayah,
   onJumpToPage,
   onStepPage,
-  windowWidth,
-  minWidth,
-  maxWidth,
-  onWindowWidthChange,
+  zoom,
+  onZoomChange,
 }: BottomSliderBarProps) {
   const [scrubPage, setScrubPage] = useState<number | null>(null);
   const latestScrubRef = useRef<number | null>(null);
@@ -149,37 +145,34 @@ export function BottomSliderBar({
           </span>
         </div>
 
-        {/* Right zone: Page number jump + inline window size control (desktop) + Prev arrow (mobile) */}
-        <div className="flex items-center gap-2 sm:gap-4 shrink-0">
-          {/* Desktop inline window size adjuster */}
-          <div className="hidden lg:flex items-center gap-1.5 border-r border-[var(--surface-border)] pr-4">
+        {/* Right zone: Inline zoom controls (tablet/desktop) + page number jump + Prev arrow (mobile) */}
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          {/* Quick zoom adjustment */}
+          <div className="hidden md:flex items-center gap-1 border-r border-[var(--surface-border)] pr-3">
             <button
               type="button"
-              onClick={() => onWindowWidthChange(Math.max(minWidth, windowWidth - 60))}
-              disabled={windowWidth <= minWidth}
-              aria-label="Decrease window size"
-              title="Smaller window (-)"
+              onClick={() => onZoomChange(Math.max(0.5, +(zoom - 0.1).toFixed(2)))}
+              disabled={zoom <= 0.5}
+              aria-label="Zoom out"
+              title="Zoom out (-)"
               className="p-1.5 rounded text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--surface-elevated)] disabled:opacity-30 transition-colors cursor-pointer"
             >
               <Minus className="w-3.5 h-3.5" />
             </button>
-            <input
-              type="range"
-              min={minWidth}
-              max={maxWidth}
-              step={10}
-              value={Math.min(maxWidth, Math.max(minWidth, windowWidth))}
-              onChange={(e) => onWindowWidthChange(Number(e.target.value))}
-              aria-label="Window width"
-              title={`Window width: ${windowWidth}px`}
-              className="mushaf-range w-24"
-            />
             <button
               type="button"
-              onClick={() => onWindowWidthChange(Math.min(maxWidth, windowWidth + 60))}
-              disabled={windowWidth >= maxWidth}
-              aria-label="Increase window size"
-              title="Larger window (+)"
+              onClick={() => onZoomChange(1)}
+              title="Reset zoom to 100% (0)"
+              className="min-w-[42px] px-1.5 py-1 rounded text-xs font-medium tabular-nums text-[var(--ink-primary)] hover:bg-[var(--surface-elevated)] transition-colors cursor-pointer"
+            >
+              {Math.round(zoom * 100)}%
+            </button>
+            <button
+              type="button"
+              onClick={() => onZoomChange(Math.min(2.5, +(zoom + 0.1).toFixed(2)))}
+              disabled={zoom >= 2.5}
+              aria-label="Zoom in"
+              title="Zoom in (+)"
               className="p-1.5 rounded text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--surface-elevated)] disabled:opacity-30 transition-colors cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />

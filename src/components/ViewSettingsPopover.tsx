@@ -25,6 +25,8 @@ interface ViewSettingsPopoverProps {
   primaryRiwayah: RiwayahId;
   compareRiwayah: RiwayahId;
   onCompareRiwayahChange: (id: RiwayahId) => void;
+  zoom: number;
+  onZoomChange: (zoom: number) => void;
   fontScale: number;
   onFontScaleChange: (scale: number) => void;
   windowWidth: number;
@@ -50,6 +52,8 @@ export function ViewSettingsPopover({
   primaryRiwayah,
   compareRiwayah,
   onCompareRiwayahChange,
+  zoom,
+  onZoomChange,
   fontScale,
   onFontScaleChange,
   windowWidth,
@@ -180,6 +184,70 @@ export function ViewSettingsPopover({
           </div>
         </div>
       )}
+
+      {/* Zoom Adjustment (works in both Highlightable Text & Scanned Plate modes) */}
+      <div className="flex flex-col gap-1.5 pt-2.5 border-t border-[var(--surface-border)]">
+        <div className="flex items-center justify-between">
+          <span className="text-xs font-medium text-[var(--ink-secondary)]">Zoom</span>
+          <button
+            type="button"
+            onClick={() => onZoomChange(1)}
+            title="Reset zoom to 100%"
+            className="text-xs font-medium text-[var(--ink-primary)] hover:text-[var(--accent)] tabular-nums cursor-pointer"
+          >
+            {Math.round(zoom * 100)}%
+          </button>
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => onZoomChange(Math.max(0.5, +(zoom - 0.1).toFixed(2)))}
+            disabled={zoom <= 0.5}
+            aria-label="Zoom out"
+            className="p-1.5 rounded border border-[var(--surface-border)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] disabled:opacity-30 cursor-pointer"
+          >
+            <Minus className="w-3 h-3" />
+          </button>
+          <input
+            type="range"
+            min={0.5}
+            max={2.5}
+            step={0.05}
+            value={zoom}
+            onChange={(e) => onZoomChange(Number(e.target.value))}
+            aria-label="Adjust zoom level"
+            className="mushaf-range flex-1"
+          />
+          <button
+            type="button"
+            onClick={() => onZoomChange(Math.min(2.5, +(zoom + 0.1).toFixed(2)))}
+            disabled={zoom >= 2.5}
+            aria-label="Zoom in"
+            className="p-1.5 rounded border border-[var(--surface-border)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] disabled:opacity-30 cursor-pointer"
+          >
+            <Plus className="w-3 h-3" />
+          </button>
+        </div>
+        <div className="grid grid-cols-5 gap-1 pt-0.5">
+          {[0.75, 1, 1.25, 1.5, 2].map((preset) => {
+            const active = Math.abs(zoom - preset) < 0.02;
+            return (
+              <button
+                key={preset}
+                type="button"
+                onClick={() => onZoomChange(preset)}
+                className={`py-1 text-[11px] font-medium tabular-nums rounded border transition-colors cursor-pointer ${
+                  active
+                    ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                    : 'border-[var(--surface-border)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:border-[var(--accent)]'
+                }`}
+              >
+                {Math.round(preset * 100)}%
+              </button>
+            );
+          })}
+        </div>
+      </div>
 
       {/* Text Size (in Highlightable Text mode) */}
       {renderEngine === 'text' && (

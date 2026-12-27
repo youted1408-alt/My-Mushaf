@@ -88,7 +88,7 @@ export function MushafTextPage({
   const isOpeningPage = page === 1 || page === 2;
   const widthFactor = Math.max(0.76, Math.min(1.22, frameWidth / 520));
   const basePx = isOpeningPage ? 27 : 22;
-  const computedFontSize = Math.round(Math.max(15, Math.min(48, basePx * widthFactor * fontScale)));
+  const computedFontSize = Math.round(Math.max(12, Math.min(76, basePx * widthFactor * fontScale)));
   const computedLineHeight = isOpeningPage ? 2.15 : riwayah === 'asbahani' ? 2.08 : 1.98;
 
   return (

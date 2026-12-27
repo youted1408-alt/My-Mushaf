@@ -8,6 +8,7 @@ interface MushafPageImageProps {
   riwayah: RiwayahId;
   page: number;
   theme: ReadingTheme;
+  zoom?: number;
   priority?: boolean;
   showRiwayahCaption?: boolean;
   className?: string;
@@ -17,6 +18,7 @@ export function MushafPageImage({
   riwayah,
   page,
   theme,
+  zoom = 1,
   priority = false,
   showRiwayahCaption = false,
   className = '',
@@ -96,7 +98,12 @@ export function MushafPageImage({
       )}
 
       <div
-        className="relative flex items-center justify-center w-full flex-1 min-h-0 overflow-hidden"
+        data-page-scroll={zoom > 1.02 ? 'true' : undefined}
+        className={`relative flex w-full flex-1 min-h-0 ${
+          zoom > 1.02
+            ? 'items-start justify-start overflow-auto drawer-scroll'
+            : 'items-center justify-center overflow-hidden'
+        }`}
         style={{ backgroundColor: 'var(--page-paper)' }}
       >
         {/* Shimmer placeholder only shown when image is genuinely still downloading */}
@@ -116,7 +123,7 @@ export function MushafPageImage({
 
         {/* Resilient error fallback */}
         {status === 'error' ? (
-          <div className="flex flex-col items-center justify-center gap-3 px-6 py-12 text-center">
+          <div className="flex flex-col items-center justify-center gap-3 px-6 py-12 text-center m-auto">
             <p className="font-arabic text-xl text-[var(--ink-primary)]" dir="rtl">
               {surah.nameArabic} · صفحة {toArabicDigits(page)}
             </p>
@@ -144,7 +151,20 @@ export function MushafPageImage({
             decoding={priority ? 'sync' : 'async'}
             onLoad={handleLoad}
             onError={handleError}
-            className={`block w-full h-full object-contain pointer-events-none ${filterClass} ${
+            style={
+              zoom !== 1
+                ? {
+                    width: `${Math.round(zoom * 100)}%`,
+                    height: zoom > 1.02 ? 'auto' : `${Math.round(zoom * 100)}%`,
+                    minHeight: zoom > 1.02 ? `${Math.round(zoom * 100)}%` : undefined,
+                    maxWidth: 'none',
+                    margin: 'auto',
+                  }
+                : undefined
+            }
+            className={`block ${
+              zoom === 1 ? 'w-full h-full' : 'shrink-0'
+            } object-contain pointer-events-none ${filterClass} ${
               alreadyLoaded ? 'opacity-100' : 'opacity-0 transition-opacity duration-150'
             }`}
           />

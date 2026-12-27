@@ -19,6 +19,8 @@ interface SlidingMushafDeckProps {
   viewMode: ViewMode;
   renderEngine: RenderEngine;
   theme: ReadingTheme;
+  zoom: number;
+  onZoomChange: (zoom: number) => void;
   fontScale: number;
   /** Desired window width in pixels (clamped responsively to any screen size) */
   windowWidth: number;
@@ -44,6 +46,8 @@ export function SlidingMushafDeck({
   viewMode,
   renderEngine,
   theme,
+  zoom,
+  onZoomChange,
   fontScale,
   windowWidth,
   windowHeightPct,
@@ -217,9 +221,17 @@ export function SlidingMushafDeck({
     }
   }, [slideCommand, page, step, commitSlide, onPageChange]);
 
-  // Respect internal page scroll before triggering vertical wheel page slide
+  // Respect internal page scroll before triggering vertical wheel page slide; handle Ctrl/Cmd+Wheel zoom
   const handleWheel = useCallback(
     (e: React.WheelEvent<HTMLDivElement>) => {
+      if (e.ctrlKey || e.metaKey) {
+        e.preventDefault();
+        const delta = e.deltaY < 0 ? 0.1 : -0.1;
+        const nextZoom = Math.max(0.5, Math.min(2.5, +(zoom + delta).toFixed(2)));
+        onZoomChange(nextZoom);
+        return;
+      }
+
       if (isAnimating || wheelLockTimer.current !== null) return;
       if (Math.abs(e.deltaY) < 24 || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
 
@@ -244,7 +256,7 @@ export function SlidingMushafDeck({
 
       commitSlide(direction);
     },
-    [canGoNext, canGoPrev, commitSlide, isAnimating]
+    [canGoNext, canGoPrev, commitSlide, isAnimating, onZoomChange, zoom]
   );
 
   // Pointer drag handlers for vertical sliding (does not block clicking ayat to highlight!)
@@ -414,7 +426,7 @@ export function SlidingMushafDeck({
         <MushafTextPage
           riwayah={paneRiwayah}
           page={panePage}
-          fontScale={fontScale}
+          fontScale={fontScale * zoom}
           highlights={highlights}
           selectedAyahKey={isCurrent ? selectedAyahKey : null}
           onSelectAyah={onSelectAyah}
@@ -429,6 +441,7 @@ export function SlidingMushafDeck({
         riwayah={paneRiwayah}
         page={panePage}
         theme={theme}
+        zoom={zoom}
         priority={isCurrent}
         showRiwayahCaption={showCaption}
       />

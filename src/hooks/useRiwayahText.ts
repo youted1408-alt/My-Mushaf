@@ -11,7 +11,7 @@ async function loadRiwayahData(riwayah: RiwayahId): Promise<RiwayahPageData> {
   const running = inFlight.get(riwayah);
   if (running) return running;
 
-  const promise = fetch(`/data/${riwayah}.json`, { cache: 'force-cache' })
+  const promise = fetch(`${import.meta.env.BASE_URL}data/${riwayah}.json`, { cache: 'force-cache' })
     .then((res) => {
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       return res.json() as Promise<RiwayahPageData>;

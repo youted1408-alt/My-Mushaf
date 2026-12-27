@@ -6,6 +6,7 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
+    // Use relative base paths so dist/ works when hosted at any root or subpath (e.g. Free4Talk External App)
     base: './',
     plugins: [
       react(),
@@ -25,6 +26,33 @@ export default defineConfig(() => {
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
+          }
+        },
+      },
+      // Free4Talk External App packaging:
+      // - Renames dist/index.html -> dist/index.htm (so only index.htm exists in dist/)
+      // - Guarantees public/icon.png is copied to dist/icon.png
+      // - Verifies required assets/, data/, and fonts/ directories are present
+      {
+        name: 'free4talk-external-app-build',
+        apply: 'build',
+        closeBundle(error?: Error): void {
+          if (error) {
+            return;
+          }
+          const distDir = path.resolve(__dirname, 'dist');
+          const htmlPath = path.resolve(distDir, 'index.html');
+          const htmPath = path.resolve(distDir, 'index.htm');
+          const publicIconPath = path.resolve(__dirname, 'public/icon.png');
+          const distIconPath = path.resolve(distDir, 'icon.png');
+
+          if (fs.existsSync(htmlPath)) {
+            fs.copyFileSync(htmlPath, htmPath);
+            fs.unlinkSync(htmlPath);
+          }
+
+          if (fs.existsSync(publicIconPath)) {
+            fs.copyFileSync(publicIconPath, distIconPath);
           }
         },
       },

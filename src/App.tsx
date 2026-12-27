@@ -55,6 +55,9 @@ const isHeightPct = (v: unknown): v is number =>
 const isFontScale = (v: unknown): v is number =>
   typeof v === 'number' && Number.isFinite(v) && v >= 0.7 && v <= 2.0;
 
+const isZoom = (v: unknown): v is number =>
+  typeof v === 'number' && Number.isFinite(v) && v >= 0.5 && v <= 2.5;
+
 const isBookmarks = (v: unknown): v is BookmarkItem[] => Array.isArray(v);
 
 const isHighlights = (v: unknown): v is Record<string, AyahHighlight> =>
@@ -91,6 +94,7 @@ export default function App() {
   );
   const [viewMode, setViewMode] = usePersistentState<ViewMode>('mushaf.viewMode', 'single', isViewMode);
   const [theme, setTheme] = usePersistentState<ReadingTheme>('mushaf.theme', 'paper', isTheme);
+  const [zoom, setZoom] = usePersistentState<number>('mushaf.zoom', 1.0, isZoom);
   const [fontScale, setFontScale] = usePersistentState<number>('mushaf.fontScale', 1.0, isFontScale);
   const [windowHeightPct, setWindowHeightPct] = usePersistentState<number>(
     'mushaf.heightPct',
@@ -125,6 +129,13 @@ export default function App() {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [slideCommand, setSlideCommand] = useState<{ target: number; seq: number } | null>(null);
   const commandSeq = useRef(0);
+
+  const handleZoomChange = useCallback(
+    (next: number) => {
+      setZoom(Math.max(0.5, Math.min(2.5, +next.toFixed(2))));
+    },
+    [setZoom]
+  );
 
   // Sync theme classes to <html> root element for Tailwind v4 dark variant and CSS tokens
   useEffect(() => {
@@ -374,28 +385,27 @@ export default function App() {
         setIndexOpen(true);
       } else if (e.key === '+' || e.key === '=') {
         e.preventDefault();
-        setActiveWidth(activeWidth + 60);
+        handleZoomChange(zoom + 0.1);
       } else if (e.key === '-') {
         e.preventDefault();
-        setActiveWidth(activeWidth - 60);
+        handleZoomChange(zoom - 0.1);
       } else if (e.key === '0') {
         e.preventDefault();
-        handlePresetWidth('standard');
+        handleZoomChange(1);
       }
     };
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [
-    activeWidth,
-    handlePresetWidth,
+    handleZoomChange,
     indexOpen,
     selectedAyah,
-    setActiveWidth,
     setPage,
     toggleBookmark,
     toggleFullscreen,
     triggerStepSlide,
+    zoom,
   ]);
 
   const activeRiwayahMeta = RIWAYAH_MAP[riwayah];
@@ -409,7 +419,7 @@ export default function App() {
             {/* Brand zone: 48x48 icon.png + single-line wordmark */}
             <div className="flex items-center gap-2.5 shrink-0">
               <img
-                src="/icon.png"
+                src={`${import.meta.env.BASE_URL}icon.png`}
                 alt="Mushaf al-Madinah"
                 width={30}
                 height={30}
@@ -530,6 +540,8 @@ export default function App() {
             primaryRiwayah={riwayah}
             compareRiwayah={compareRiwayah}
             onCompareRiwayahChange={setCompareRiwayah}
+            zoom={zoom}
+            onZoomChange={handleZoomChange}
             fontScale={fontScale}
             onFontScaleChange={setFontScale}
             windowWidth={activeWidth}
@@ -588,6 +600,8 @@ export default function App() {
           viewMode={viewMode}
           renderEngine={renderEngine}
           theme={theme}
+          zoom={zoom}
+          onZoomChange={handleZoomChange}
           fontScale={fontScale}
           windowWidth={activeWidth}
           windowHeightPct={windowHeightPct}
@@ -630,10 +644,8 @@ export default function App() {
           riwayah={riwayah}
           onJumpToPage={(p) => handleDirectJump(p)}
           onStepPage={triggerStepSlide}
-          windowWidth={activeWidth}
-          minWidth={minWidth}
-          maxWidth={maxWidth}
-          onWindowWidthChange={setActiveWidth}
+          zoom={zoom}
+          onZoomChange={handleZoomChange}
         />
       )}
 
