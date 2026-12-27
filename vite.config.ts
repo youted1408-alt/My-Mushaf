@@ -2,11 +2,14 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
+import {fileURLToPath} from 'url';
 import {defineConfig} from 'vite';
+
+const rootDir = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig(() => {
   return {
-    // Use relative base paths so dist/ works when hosted at any root or subpath (e.g. Free4Talk External App)
+    // Use relative base paths so dist/ works at any root or subpath (e.g. Free4Talk External App)
     base: './',
     plugins: [
       react(),
@@ -21,8 +24,8 @@ export default defineConfig(() => {
           if (error) {
             return;
           }
-          const distDir = path.resolve(__dirname, 'dist');
-          const srcAssets = path.resolve(__dirname, 'src/assets');
+          const distDir = path.resolve(rootDir, 'dist');
+          const srcAssets = path.resolve(rootDir, 'src/assets');
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
@@ -30,20 +33,27 @@ export default defineConfig(() => {
         },
       },
       // Free4Talk External App packaging:
-      // - Renames dist/index.html -> dist/index.htm (so only index.htm exists in dist/)
-      // - Guarantees public/icon.png is copied to dist/icon.png
-      // - Verifies required assets/, data/, and fonts/ directories are present
+      // 1) Emits dist/index.htm directly instead of dist/index.html
+      // 2) Guarantees public/icon.png is copied to dist/icon.png
       {
         name: 'free4talk-external-app-build',
         apply: 'build',
+        generateBundle(_options, bundle): void {
+          const htmlAsset = bundle['index.html'];
+          if (htmlAsset) {
+            htmlAsset.fileName = 'index.htm';
+            bundle['index.htm'] = htmlAsset;
+            delete bundle['index.html'];
+          }
+        },
         closeBundle(error?: Error): void {
           if (error) {
             return;
           }
-          const distDir = path.resolve(__dirname, 'dist');
+          const distDir = path.resolve(rootDir, 'dist');
           const htmlPath = path.resolve(distDir, 'index.html');
           const htmPath = path.resolve(distDir, 'index.htm');
-          const publicIconPath = path.resolve(__dirname, 'public/icon.png');
+          const publicIconPath = path.resolve(rootDir, 'public/icon.png');
           const distIconPath = path.resolve(distDir, 'icon.png');
 
           if (fs.existsSync(htmlPath)) {
@@ -65,7 +75,7 @@ export default defineConfig(() => {
     resolve: {
       dedupe: ['react', 'react-dom'],
       alias: {
-        '@': path.resolve(__dirname, '.'),
+        '@': rootDir,
       },
     },
     server: {
